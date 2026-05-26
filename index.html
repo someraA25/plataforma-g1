@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Plataforma G1 - STEM Inclusiva</title>
+  
+  <script src="https://unpkg.com/blockly@9.3.3/blockly_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@9.3.3/blocks_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@9.3.3/python_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@9.3.3/javascript_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@9.3.3/msg/es.js"></script>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+      "three/examples/jsm/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+      "urdf-loader": "https://unpkg.com/urdf-loader@0.12.1/src/URDFLoader.js"
+    }
+  }
+</script>
+
+  <style>
+    /* ESTILOS GENERALES */
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; background-color: #f0f8ff; background-image: radial-gradient(#d1e3f8 2px, transparent 2px); background-size: 30px 30px; }
+    #splashScreen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #2E5BFF; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s ease-out; }
+    .logo-animado { font-size: 80px; animation: latido 1.5s infinite; }
+    #splashScreen h1 { color: white; font-size: 40px; margin-top: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+    #splashScreen p { color: #AEE0FF; font-size: 20px; }
+    @keyframes latido { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    #blocklyDiv { width: 65%; height: 100%; background-color: #ffffff; box-shadow: 5px 0px 15px rgba(0,0,0,0.1); z-index: 10; }
+    .blocklyToolboxDiv { width: 220px !important; background-color: #f4f7f9; padding-top: 15px; border-right: 2px solid #e0e6ed; }
+    .blocklyTreeRow { margin-bottom: 25px !important; padding: 12px 10px !important; min-height: 35px; display: flex; align-items: center; transition: background-color 0.2s; }
+    .blocklyTreeLabel { color: #333 !important; font-weight: bold !important; font-size: 18px !important; }
+    #rightPanel { width: 35%; display: flex; flex-direction: column; height: 100%; padding: 15px; box-sizing: border-box; }
+    #controlBar { height: 70px; background-color: #ffffff; border-radius: 15px; box-shadow: 0px 4px 10px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px; }
+    .btn { border: none; padding: 12px 25px; border-radius: 50px; font-size: 16px; font-weight: bold; color: white; cursor: pointer; transition: transform 0.2s; }
+    .btn:hover { transform: scale(1.05); }
+    #btnPlay { background-color: #28a745; box-shadow: 0px 4px 0px #1e7e34; } 
+    #btnStop { background-color: #dc3545; box-shadow: 0px 4px 0px #a71d2a; }
+    #animationSpace { flex-grow: 1; background-color: #ffffff; border-radius: 15px; margin-bottom: 15px; box-shadow: 0px 4px 10px rgba(0,0,0,0.05); overflow: hidden; position: relative; }
+    #codeArea { height: 40%; background-color: #1a1a2e; border-radius: 15px; color: #FFFFFF; padding: 20px; box-sizing: border-box; overflow-y: auto; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); }
+    #tituloCodigo { color: #4deeea; margin-top: 0; font-size: 1.2em; }
+    pre { font-size: 16px; font-family: 'Consolas', monospace; color: #a6accd; }
+  </style>
+</head>
+<body>
+
+  <div id="splashScreen">
+    <div class="logo-animado">🤖</div>
+    <h1>Plataforma G1</h1>
+    <p>Cargando bloques...</p>
+  </div>
+
+  <div id="blocklyDiv"></div>
+
+  <div id="rightPanel">
+    <div id="controlBar">
+      <button id="btnPlay" class="btn">▶ Ejecutar</button>
+      <button id="btnStop" class="btn">⏹ Detener</button>
+    </div>
+    <div id="animationSpace"></div>
+    <div id="codeArea">
+      <h3 id="tituloCodigo">Vista Previa: Python</h3>
+      <pre id="pythonCode"># ¡Arrastra un bloque para empezar!</pre>
+    </div>
+  </div>
+
+  <xml id="toolbox" style="display: none">
+    <category name="🏁 Inicio" colour="#FFC300">
+      <block type="g1_evento_play"></block>
+    </category>
+    <category name="🚶 Movimiento" colour="#32CD32">
+      <block type="g1_caminar"></block>
+      <block type="g1_postura"></block>
+    </category>
+    <category name="🦾 Acciones" colour="#FF4500">
+      <block type="g1_brazo_izquierdo"></block>
+    </category>
+    <category name="🔊 Sonido" colour="#FF69B4">
+      <block type="g1_sonido_hablar">
+        <field name="TEXTO">Hola, soy el robot G1</field>
+      </block>
+      <block type="g1_sonido_efecto"></block>
+    </category>
+    <category name="⚙️ Control" colour="#FF8C00">
+      <block type="g1_control_esperar"></block>
+      <block type="g1_control_repetir"></block>
+    </category>
+  </xml>
+
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var splash = document.getElementById('splashScreen');
+        splash.style.opacity = '0';
+        setTimeout(function() { splash.style.display = 'none'; }, 500);
+      }, 1500);
+    });
+
+    // --- DEFINICIÓN DE BLOQUES ---
+    Blockly.Blocks['g1_evento_play'] = { init: function() { this.appendDummyInput().appendField("▶ Al presionar INICIO"); this.setNextStatement(true, null); this.setColour("#FFC300"); } };
+    Blockly.Blocks['g1_caminar'] = { init: function() { this.appendDummyInput().appendField("🤖 Caminar").appendField(new Blockly.FieldNumber(1, 1, 10), "PASOS").appendField("pasos"); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#32CD32"); } };
+    Blockly.Blocks['g1_postura'] = { init: function() { this.appendDummyInput().appendField("🤖 Postura").appendField(new Blockly.FieldDropdown([["Sentarse", "sit"], ["De pie", "stand"]]), "ESTADO"); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#32CD32"); } };
+    Blockly.Blocks['g1_brazo_izquierdo'] = { init: function() { this.appendDummyInput().appendField("🦾 Acción:").appendField(new Blockly.FieldDropdown([["Saludar", "wave"], ["Festejar", "up"]]), "ACCION"); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#FF4500"); } };
+    Blockly.Blocks['g1_control_esperar'] = { init: function() { this.appendDummyInput().appendField("⏳ Esperar").appendField(new Blockly.FieldNumber(1, 0.1, 60), "SEGUNDOS").appendField("segundos"); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#FF8C00"); } };
+    Blockly.Blocks['g1_control_repetir'] = { init: function() { this.appendDummyInput().appendField("🔢 Repetir").appendField(new Blockly.FieldNumber(2, 1, 100), "VECES").appendField("veces"); this.appendStatementInput("DO").setCheck(null); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#FF8C00"); } };
+
+    // --- BLOQUES DE SONIDO ---
+    Blockly.Blocks['g1_sonido_hablar'] = { init: function() { this.appendDummyInput().appendField("🗣️ Decir:").appendField(new Blockly.FieldTextInput("Hola"), "TEXTO"); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#FF69B4"); } };
+    Blockly.Blocks['g1_sonido_efecto'] = { init: function() { this.appendDummyInput().appendField("🔊 Reproducir:").appendField(new Blockly.FieldDropdown([["🚗 Claxon", "carro"], ["🐈 Maullido", "maullido"], ["🐕 Ladrido", "ladrido"]]), "EFECTO"); this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setColour("#FF69B4"); } };
+
+    // --- TRADUCTORES A PYTHON ---
+    Blockly.Python['g1_evento_play'] = function(block) { return '# --- RUTINA: INICIO ---\n'; };
+    Blockly.Python['g1_caminar'] = function(block) { return 'g1.walk(' + block.getFieldValue('PASOS') + ')\n'; };
+    Blockly.Python['g1_postura'] = function(block) { return 'g1.set_posture("' + block.getFieldValue('ESTADO') + '")\n'; };
+    Blockly.Python['g1_brazo_izquierdo'] = function(block) { return 'g1.action("' + block.getFieldValue('ACCION') + '")\n'; };
+    Blockly.Python['g1_control_esperar'] = function(block) { return 'time.sleep(' + block.getFieldValue('SEGUNDOS') + ')\n'; };
+    Blockly.Python['g1_control_repetir'] = function(block) { var branch = Blockly.Python.statementToCode(block, 'DO') || '  pass\n'; return 'for i in range(' + block.getFieldValue('VECES') + '):\n' + branch; };
+    Blockly.Python['g1_sonido_hablar'] = function(block) { return 'g1.speak("' + block.getFieldValue('TEXTO') + '")\n'; };
+    Blockly.Python['g1_sonido_efecto'] = function(block) { return 'g1.play_sound("' + block.getFieldValue('EFECTO') + '")\n'; };
+
+    // --- TRADUCTORES A JAVASCRIPT ---
+    Blockly.JavaScript['g1_evento_play'] = function(block) { return ''; };
+    Blockly.JavaScript['g1_caminar'] = function(block) { return 'await ejecutarAnimacionMatematica("Walking", ' + block.getFieldValue('PASOS') + ');\n'; };
+    Blockly.JavaScript['g1_postura'] = function(block) { return 'await ejecutarAnimacionMatematica("' + (block.getFieldValue('ESTADO') === 'sit' ? 'Sitting' : 'Standing') + '", 1);\n'; };
+    Blockly.JavaScript['g1_brazo_izquierdo'] = function(block) { 
+  var accionSeleccionada = block.getFieldValue('ACCION');
+  // Si elige 'wave' manda "Wave", si elige 'up' (festejar) manda "Up"
+  var comandoStr = accionSeleccionada === 'wave' ? 'Wave' : 'Up';
+  return 'await ejecutarAnimacionMatematica("' + comandoStr + '", 1);\n'; 
+};
+    Blockly.JavaScript['g1_control_esperar'] = function(block) { return 'await hacerPausa(' + block.getFieldValue('SEGUNDOS') + ');\n'; };
+    Blockly.JavaScript['g1_control_repetir'] = function(block) { return 'for (let i = 0; i < ' + block.getFieldValue('VECES') + '; i++) {\n' + Blockly.JavaScript.statementToCode(block, 'DO') + '}\n'; };
+    Blockly.JavaScript['g1_sonido_hablar'] = function(block) { return 'await reproducirVoz("' + block.getFieldValue('TEXTO') + '");\n'; };
+    Blockly.JavaScript['g1_sonido_efecto'] = function(block) { return 'await reproducirEfecto("' + block.getFieldValue('EFECTO') + '");\n'; };
+
+    var workspace = Blockly.inject('blocklyDiv', {
+      toolbox: document.getElementById('toolbox'),
+      trashcan: true,
+      zoom: { controls: true, wheel: true, startScale: 1.3, maxScale: 2, minScale: 0.5 }
+    });
+
+    function updateCode(event) {
+      var code = Blockly.Python.workspaceToCode(workspace);
+      document.getElementById('pythonCode').innerText = code ? "# --- LIBRERÍAS ---\nimport time\nimport pyttsx3 # Para voz\n\n" + code : "# ¡Arrastra un bloque para empezar!";
+    }
+    workspace.addChangeListener(updateCode);
+  </script>
+
+  <script type="module">
+    // 1. IMPORTACIONES (Solo una vez y hasta arriba)
+    import * as THREE from 'three';
+    import  URDFLoader  from 'urdf-loader'; 
+
+    // 2. CONFIGURACIÓN DEL ENTORNO 3D
+    const contenedor = document.getElementById('animationSpace');
+    const escena = new THREE.Scene();
+    escena.background = new THREE.Color(0xffffff);
+
+    const camara = new THREE.PerspectiveCamera(50, contenedor.clientWidth / contenedor.clientHeight, 0.1, 100);
+    
+    // Movemos la cámara un poco a la derecha, arriba y atrás para una vista en diagonal (3/4)
+    camara.position.set(1.2, 0.8, 1.6); 
+    
+    // Forzamos a la cámara a mirar siempre al centro del robot (altura del pecho)
+    camara.lookAt(0, 0.4, 0); 
+
+    const renderizador = new THREE.WebGLRenderer({ antialias: true });
+    renderizador.setSize(contenedor.clientWidth, contenedor.clientHeight);
+    contenedor.appendChild(renderizador.domElement);
+
+    // 3. LUCES
+    const luzAmbiental = new THREE.AmbientLight(0xffffff, 2.0);
+    escena.add(luzAmbiental);
+    
+    const luzDireccional = new THREE.DirectionalLight(0xffffff, 2.5);
+    luzDireccional.position.set(2, 5, 5); 
+    escena.add(luzDireccional);
+    
+    const luzRelleno = new THREE.DirectionalLight(0xffffff, 1.5);
+    luzRelleno.position.set(-2, 3, -5);
+    escena.add(luzRelleno);
+
+    // 4. VARIABLES GLOBALES (Declaradas solo una vez)
+    let robotG1;
+    let animacionEnCurso = false;
+    let posY_original = 0.65; // Mantenemos la altura corregida para tocar el piso
+    let rotZ_original = -Math.PI / 2; // (o usa -Math.PI / 2 si resulta que queda viendo al lado contrario)
+    let rotY_original = 0;
+    let escalaY_original = 1;
+
+    // =============================================================
+    // CARGA AUTOMÁTICA CON URDF
+    // =============================================================
+    const manager = new THREE.LoadingManager();
+    const loader = new URDFLoader(manager);
+
+    loader.load('./modelos/g1_23dof.urdf', (robot) => {
+        robotG1 = robot;
+
+        // Iterar por todas las piezas para mejorar los materiales
+        robot.traverse(child => {
+            if (child.isMesh) {
+                // Respetamos los colores originales (negro y blanco de Unitree)
+                if (child.material) {
+                    child.material.metalness = 0.3; // Un poco metálico
+                    child.material.roughness = 0.6; // No tan reflectante (plástico mate)
+                }
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+
+        // 2. Bajar los brazos (establecer ángulos articulares a 0 para pose neutral)
+        // Brazo izquierdo
+        if (robotG1.joints['left_shoulder_pitch_joint']) robotG1.joints['left_shoulder_pitch_joint'].setJointValue(0);
+        if (robotG1.joints['left_shoulder_roll_joint']) robotG1.joints['left_shoulder_roll_joint'].setJointValue(0);
+        if (robotG1.joints['left_elbow_joint']) robotG1.joints['left_elbow_joint'].setJointValue(0);
+        
+        // Brazo derecho
+        if (robotG1.joints['right_shoulder_pitch_joint']) robotG1.joints['right_shoulder_pitch_joint'].setJointValue(0);
+        if (robotG1.joints['right_shoulder_roll_joint']) robotG1.joints['right_shoulder_roll_joint'].setJointValue(0);
+        if (robotG1.joints['right_elbow_joint']) robotG1.joints['right_elbow_joint'].setJointValue(0);
+
+        // Tres correcciones clave para Three.js:
+        robot.rotation.x = -Math.PI / 2; // URDF es Z-Up, Three.js es Y-Up
+        robot.rotation.z = rotZ_original; // Girar 180 grados para ver de frente
+        robot.position.set(0, posY_original, 0); // Altura corregida para tocar el piso
+
+        escena.add(robot);
+        console.log("¡Robot G1 de frente y con brazos bajados!");
+    }, 
+    undefined, 
+    (error) => {
+        console.error("Hubo un error cargando el URDF o los STLs:", error);
+    });
+    function animar() {
+      requestAnimationFrame(animar);
+      renderizador.render(escena, camara);
+    }
+    animar();
+
+    // =========================================================================
+    // ⚙️ ANIMACIÓN DINÁMICA DE CUERPO COMPLETO (¡El truco de magia!)
+    // =========================================================================
+    
+    window.hacerPausa = function(segundos) {
+      return new Promise(resolve => setTimeout(resolve, segundos * 1000));
+    };
+
+    window.ejecutarAnimacionMatematica = function(accion, valor) {
+      return new Promise(resolve => {
+        // Asegurarnos de que el robot está cargado y tiene articulaciones (URDF)
+        if (!robotG1 || !robotG1.joints) { 
+            console.warn("Las articulaciones no están listas aún.");
+            resolve(); 
+            return; 
+        }
+        
+        let tiempoInicio = Date.now();
+        let duracionMs = (accion === "Walking") ? valor * 1000 : 2000; 
+        animacionEnCurso = true;
+
+        // 💡 FUNCIÓN AUXILIAR: Nos ahorra escribir código repetitivo
+        function moverMotor(nombre, angulo) {
+            if (robotG1.joints[nombre]) robotG1.joints[nombre].setJointValue(angulo);
+        }
+
+        function loopAnimacion() {
+          if (!animacionEnCurso) return; 
+
+          let ahora = Date.now();
+          let progreso = (ahora - tiempoInicio) / duracionMs;
+
+          if (progreso >= 1) {
+            // --- MANEJO DE POSTURA FINAL ---
+            if (accion === "Sitting") {
+                // Si la acción fue sentarse, se queda sentado al terminar el bloque
+                moverMotor('left_hip_pitch_joint', -1.0);
+                moverMotor('right_hip_pitch_joint', -1.0);
+                moverMotor('left_knee_joint', 2.0);
+                moverMotor('right_knee_joint', 2.0);
+                moverMotor('left_ankle_pitch_joint', -1.0);
+                moverMotor('right_ankle_pitch_joint', -1.0);
+            } else if (accion === "Standing") {
+                // Si la acción fue pararse, se queda derecho
+                moverMotor('left_hip_pitch_joint', 0);
+                moverMotor('right_hip_pitch_joint', 0);
+                moverMotor('left_knee_joint', 0);
+                moverMotor('right_knee_joint', 0);
+                moverMotor('left_ankle_pitch_joint', 0);
+                moverMotor('right_ankle_pitch_joint', 0);
+            } else {
+                // Para Saludar, Caminar o Festejar, relajamos los brazos y piernas al terminar
+                moverMotor('left_shoulder_roll_joint', 0);
+                moverMotor('right_shoulder_roll_joint', 0);
+                moverMotor('left_shoulder_pitch_joint', 0);
+                moverMotor('right_shoulder_pitch_joint', 0);
+                moverMotor('left_elbow_joint', 0);
+                moverMotor('right_elbow_joint', 0);
+                moverMotor('left_hip_pitch_joint', 0);
+                moverMotor('right_hip_pitch_joint', 0);
+                moverMotor('left_knee_joint', 0);
+                moverMotor('right_knee_joint', 0);
+            }
+            resolve();
+            return;
+          }
+
+          // =========================================================
+          // 🤖 MATEMÁTICAS DE LAS ARTICULACIONES 
+          // =========================================================
+
+          if (accion === "Wave") {
+            // --- Acción Saludar: ¡El Secreto del Giro! ---
+            
+            if (progreso < 0.2) {
+                // FASE 1: Subir y torcer el brazo (0% a 20%)
+                let fase1 = progreso / 0.2; 
+                
+                moverMotor('left_shoulder_pitch_joint', 0);
+                // 1. Sube el brazo hacia la izquierda
+                moverMotor('left_shoulder_roll_joint', 1.2 * fase1); 
+                
+                // 2. ¡LA CLAVE! Torcemos el brazo sobre su propio eje
+                moverMotor('left_shoulder_yaw_joint', 1.5 * fase1); 
+                
+                // 3. Ahora, al doblar el codo, el antebrazo apuntará hacia arriba
+                moverMotor('left_elbow_joint', 1.5 * fase1); 
+            } 
+            else if (progreso >= 0.2 && progreso < 0.8) {
+                // FASE 2: Saludar con el antebrazo (20% a 80%)
+                moverMotor('left_shoulder_pitch_joint', 0);
+                moverMotor('left_shoulder_roll_joint', 1.2);
+                moverMotor('left_elbow_joint', 0);
+                
+                // La oscilación (el saludo) se la sumamos a la torsión base que ya teníamos (1.5)
+                let tiempoSaludo = (progreso - 1.5) / 0.6;
+                let oscilacion = Math.sin(tiempoSaludo * Math.PI * 6) * 0.5;
+                moverMotor('left_shoulder_yaw_joint', 1.5 + oscilacion);
+            } 
+            else {
+                // FASE 3: Bajar el brazo a la normalidad (80% a 100%)
+                let fase3 = (progreso - 0.8) / 0.2; 
+                let inverso = 1 - fase3;            
+                
+                moverMotor('left_shoulder_pitch_joint', 0);
+                moverMotor('left_shoulder_roll_joint', 1.2 * inverso);
+                moverMotor('left_shoulder_yaw_joint', 1.5 * inverso);
+                moverMotor('left_elbow_joint', 1.5 * inverso);
+            }
+          }
+
+          else if (accion === "Walking") {
+            // Caminar: Mueve las piernas y hace braseo
+            let oscilacion = Math.sin(progreso * valor * Math.PI * 2) * 0.8;
+            moverMotor('left_hip_pitch_joint', oscilacion);
+            moverMotor('right_hip_pitch_joint', -oscilacion);
+            moverMotor('left_knee_joint', Math.max(0, oscilacion));
+            moverMotor('right_knee_joint', Math.max(0, -oscilacion));
+            moverMotor('left_shoulder_pitch_joint', oscilacion * 0.5);
+            moverMotor('right_shoulder_pitch_joint', -oscilacion * 0.5);
+          }
+
+          else if (accion === "Sitting") {
+            // Sentadilla fluida: Doblamos cadera, rodilla y tobillo a la vez
+            moverMotor('left_hip_pitch_joint', -1.0 * progreso);
+            moverMotor('right_hip_pitch_joint', -1.0 * progreso);
+            moverMotor('left_knee_joint', 2.0 * progreso);
+            moverMotor('right_knee_joint', 2.0 * progreso);
+            moverMotor('left_ankle_pitch_joint', -1.0 * progreso);
+            moverMotor('right_ankle_pitch_joint', -1.0 * progreso);
+            // Bajamos la altura de la pelvis para que los pies sigan tocando el piso
+            robotG1.position.y = posY_original - (0.25 * progreso);
+          }
+
+          else if (accion === "Standing") {
+            // El inverso de sentarse (de 1 a 0)
+            let inverso = 1 - progreso; 
+            moverMotor('left_hip_pitch_joint', -1.0 * inverso);
+            moverMotor('right_hip_pitch_joint', -1.0 * inverso);
+            moverMotor('left_knee_joint', 2.0 * inverso);
+            moverMotor('right_knee_joint', 2.0 * inverso);
+            moverMotor('left_ankle_pitch_joint', -1.0 * inverso);
+            moverMotor('right_ankle_pitch_joint', -1.0 * inverso);
+            // Subimos la pelvis a su altura normal
+            robotG1.position.y = posY_original - (0.25 * inverso);
+          }
+
+          requestAnimationFrame(loopAnimacion);
+        }
+        loopAnimacion();
+      });
+    };
+
+    // =========================================================================
+    // 🔊 AUDIO Y VOZ (Revisado y Asegurado)
+    // =========================================================================
+
+    window.reproducirVoz = function(texto) {
+      return new Promise(resolve => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel(); // Apaga voces atoradas
+          const mensaje = new SpeechSynthesisUtterance(texto);
+          mensaje.lang = 'es-MX'; // Español de México
+          mensaje.rate = 1.0; 
+          mensaje.pitch = 1.2; // Tono amigable
+          
+          mensaje.onend = () => resolve(); // Resuelve cuando termina de hablar
+          mensaje.onerror = () => resolve(); // Resuelve si hay error para no congelar
+          
+          window.speechSynthesis.speak(mensaje);
+        } else { 
+          resolve(); 
+        }
+      });
+    };
+
+    const bibliotecaSonidos = {
+      "carro": "https://actions.google.com/sounds/v1/transportation/car_horn.ogg",
+      "maullido": "https://actions.google.com/sounds/v1/pets/cat_meow.ogg",
+      "ladrido": "https://actions.google.com/sounds/v1/pets/dog_bark.ogg"
+    };
+
+    window.reproducirEfecto = function(efecto) {
+      return new Promise(resolve => {
+        const urlSonido = bibliotecaSonidos[efecto];
+        if (urlSonido) {
+          const audio = new Audio(urlSonido);
+          audio.onended = () => resolve(); 
+          audio.onerror = () => resolve(); 
+          audio.play();
+        } else { resolve(); }
+      });
+    };
+
+    // --- BOTONES ---
+    document.getElementById('btnPlay').addEventListener('click', async () => {
+      if (!robotG1) return;
+      animacionEnCurso = true;
+
+      var codigoOcultoJS = Blockly.JavaScript.workspaceToCode(workspace);
+      const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+      
+      try {
+        const rutinaDelRobot = new AsyncFunction('ejecutarAnimacionMatematica', 'hacerPausa', 'reproducirVoz', 'reproducirEfecto', codigoOcultoJS);
+        await rutinaDelRobot(window.ejecutarAnimacionMatematica, window.hacerPausa, window.reproducirVoz, window.reproducirEfecto);
+      } catch (error) {
+        console.error("Error leyendo bloques:", error);
+      }
+    });
+
+    document.getElementById('btnStop').addEventListener('click', () => {
+      animacionEnCurso = false; 
+      window.speechSynthesis.cancel(); // Calla al robot inmediatamente
+      if (robotG1) {
+        robotG1.position.y = posY_original;
+        robotG1.rotation.z = rotZ_original;
+        robotG1.rotation.y = rotY_original;
+        robotG1.scale.y = escalaY_original;
+      }
+    });
+  </script>
+
+</body>
+</html>
